@@ -7,10 +7,13 @@ on:
       - main
       - master
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,32 +26,14 @@ jobs:
 
       - name: Check source archive
         run: |
-          ARCHIVE="NightClient-Fabric-1.21.1-source-v13.zip"
-          if [ ! -f "$ARCHIVE" ]; then
-            echo "ERROR: $ARCHIVE was not found in the repository root."
+          test -f "NightClient-Fabric-1.21.1-source-v14.zip" || {
+            echo "Source archive NightClient-Fabric-1.21.1-source-v14.zip not found in repository root."
             ls -la
             exit 1
-          fi
+          }
 
       - name: Unpack source archive
-        run: |
-          mkdir -p source
-          unzip -q "NightClient-Fabric-1.21.1-source-v13.zip" -d source
-          echo "Source archive unpacked."
-          find source -maxdepth 4 -type f | sort | head -80
-
-      - name: Find Gradle project
-        shell: bash
-        run: |
-          BUILD_FILE=$(find source -type f \( -name build.gradle -o -name build.gradle.kts \) -print -quit)
-          if [ -z "$BUILD_FILE" ]; then
-            echo "ERROR: build.gradle or build.gradle.kts was not found in the archive."
-            find source -maxdepth 5 -type f | sort
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$BUILD_FILE")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Gradle project found at: $PROJECT_DIR"
+        run: unzip -q "NightClient-Fabric-1.21.1-source-v14.zip" -d source
 
       - name: Set up Gradle 8.10.2
         uses: gradle/actions/setup-gradle@v6
@@ -56,15 +41,15 @@ jobs:
           gradle-version: '8.10.2'
           cache-disabled: true
 
-      - name: Build NightClient
-        run: |
-          cd "$PROJECT_DIR"
-          gradle build --no-daemon
+      - name: Build mod
+        working-directory: source/NightClient-Fabric-1.21.1-v14
+        run: gradle --no-daemon clean build
 
-      - name: Upload JAR
+      - name: Upload installable JAR
         uses: actions/upload-artifact@v4
         with:
-          name: NightClient-Minecraft-1.21.1
-          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          name: NightClient-Minecraft-1.21.1-v14
+          path: source/NightClient-Fabric-1.21.1-v14/build/libs/nightclient-1.11.0.jar
           if-no-files-found: error
+          retention-days: 7
 

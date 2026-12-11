@@ -25,8 +25,7 @@ jobs:
         run: |
           ARCHIVE="NightClient-Fabric-1.21.1-source-v13.zip"
           if [ ! -f "$ARCHIVE" ]; then
-            echo "ERROR: $ARCHIVE not found in repository root."
-            echo "Repository files:"
+            echo "ERROR: $ARCHIVE was not found in the repository root."
             ls -la
             exit 1
           fi
@@ -36,26 +35,31 @@ jobs:
           mkdir -p source
           unzip -q "NightClient-Fabric-1.21.1-source-v13.zip" -d source
           echo "Source archive unpacked."
+          find source -maxdepth 4 -type f | sort | head -80
 
       - name: Find Gradle project
         shell: bash
         run: |
-          GRADLEW="$(find source -type f -name gradlew -print -quit)"
-          if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew was not found in the archive."
-            find source -maxdepth 5 -type f -print | head -100
+          BUILD_FILE=$(find source -type f \( -name build.gradle -o -name build.gradle.kts \) -print -quit)
+          if [ -z "$BUILD_FILE" ]; then
+            echo "ERROR: build.gradle or build.gradle.kts was not found in the archive."
+            find source -maxdepth 5 -type f | sort
             exit 1
           fi
-          PROJECT_DIR="$(dirname "$GRADLEW")"
+          PROJECT_DIR=$(dirname "$BUILD_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Found Gradle project: $PROJECT_DIR"
+          echo "Gradle project found at: $PROJECT_DIR"
+
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.10.2'
+          cache-disabled: true
 
       - name: Build NightClient
-        shell: bash
         run: |
-          chmod +x "$PROJECT_DIR/gradlew"
           cd "$PROJECT_DIR"
-          ./gradlew build --no-daemon
+          gradle build --no-daemon
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4

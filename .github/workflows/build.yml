@@ -1,3 +1,6 @@
+
+    
+  
 name: Build NightClient JAR
 
 on:
@@ -12,39 +15,35 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Check source archive
-        run: test -f "NightClient-Fabric-1.21.1-source-v9.zip"
-
-      - name: Unpack source archive
-        run: unzip -q "NightClient-Fabric-1.21.1-source-v9.zip" -d source
-
       - name: Set up Gradle 8.10.2
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.10.2'
-          cache-disabled: true
+          cache-provider: basic
 
-      - name: Verify Gradle project
-        working-directory: source/NightClient-Fabric-1.21.1-v9
-        run: test -f build.gradle && gradle --version
+      - name: Check source archive
+        run: test -f "NightClient-Fabric-1.21.1-source-v13.zip"
+
+      - name: Unpack source archive
+        run: unzip -q "NightClient-Fabric-1.21.1-source-v13.zip" -d source
 
       - name: Build mod
-        working-directory: source/NightClient-Fabric-1.21.1-v9
+        working-directory: source/NightClient-Fabric-1.21.1-v13
         run: gradle --no-daemon clean build
 
       - name: Upload installable JAR
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NightClient-Minecraft-1.21.1
-          path: source/NightClient-Fabric-1.21.1-v9/build/libs/nightclient-1.8.0.jar
+          path: source/NightClient-Fabric-1.21.1-v13/build/libs/nightclient-1.10.0.jar
           if-no-files-found: error
           retention-days: 7
 

@@ -7,13 +7,10 @@ on:
       - main
       - master
 
-permissions:
-  contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,30 +23,39 @@ jobs:
 
       - name: Check source archive
         run: |
-          test -f "NightClient-Fabric-1.21.1-source-v14.zip" || {
-            echo "Source archive NightClient-Fabric-1.21.1-source-v14.zip not found in repository root."
+          test -f NightClient-Fabric-1.21.1-source-v15.zip || {
+            echo 'ERROR: NightClient-Fabric-1.21.1-source-v15.zip not found in repository root.'
             ls -la
             exit 1
           }
 
       - name: Unpack source archive
-        run: unzip -q "NightClient-Fabric-1.21.1-source-v14.zip" -d source
+        run: |
+          mkdir -p source
+          unzip -q NightClient-Fabric-1.21.1-source-v15.zip -d source
+          PROJECT_DIR="$(find source -type f -name build.gradle -print -quit | xargs dirname)"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo 'ERROR: build.gradle not found in archive.'
+            find source -maxdepth 5 -type f
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Gradle project: $PROJECT_DIR"
 
       - name: Set up Gradle 8.10.2
-        uses: gradle/actions/setup-gradle@v6
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: 8.10.2
           cache-disabled: true
 
       - name: Build mod
-        working-directory: source/NightClient-Fabric-1.21.1-v14
-        run: gradle --no-daemon clean build
+        run: gradle build --no-daemon
+        working-directory: ${{ env.PROJECT_DIR }}
 
-      - name: Upload installable JAR
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: NightClient-Minecraft-1.21.1-v14
-          path: source/NightClient-Fabric-1.21.1-v14/build/libs/nightclient-1.11.0.jar
+          name: NightClient-Minecraft-1.21.1-v15
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
           if-no-files-found: error
-          retention-days: 7
 

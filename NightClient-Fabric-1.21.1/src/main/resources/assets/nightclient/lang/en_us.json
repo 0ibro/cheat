@@ -1,0 +1,22 @@
+{
+  "key.category.nightclient": "NightClient",
+  "key.nightclient.xray": "Toggle Xray",
+  "key.nightclient.esp": "Toggle ESP",
+  "key.nightclient.killaura": "Toggle KillAura",
+  "key.nightclient.autototem": "Toggle AutoTotem",
+  "screen.nightclient.killaura.title": "KillAura settings",
+  "screen.nightclient.killaura.range": "Attack range (blocks)",
+  "screen.nightclient.killaura.angle": "View angle (degrees)",
+  "screen.nightclient.killaura.reset": "Reset settings",
+  "screen.nightclient.killaura.help": "360° = attack all around; 100° = narrow cone in front of camera",
+  "key.nightclient.menu": "Open NightClient menu",
+  "screen.nightclient.menu.title": "NightClient",
+  "screen.nightclient.menu.hint": "Click a feature to toggle it on or off",
+  "screen.nightclient.menu.settings": "KillAura settings",
+  "module.nightclient.xray": "Xray",
+  "module.nightclient.esp": "ESP",
+  "module.nightclient.killaura": "KillAura",
+  "module.nightclient.autototem": "AutoTotem",
+  "gui.nightclient.on": "ON",
+  "gui.nightclient.off": "OFF"
+}

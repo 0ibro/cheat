@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 21
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
@@ -27,20 +27,21 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
-      - name: Unpack corrected NightClient source archive
-        run: |
-          mkdir -p source
-          unzip -q "NightClient-Fabric-1.21.1-source-v2.zip" -d source
+      - name: Check source archive
+        run: test -f "NightClient-Fabric-1.21.1-source-v3.zip"
+
+      - name: Unpack NightClient source
+        run: unzip -q "NightClient-Fabric-1.21.1-source-v3.zip" -d source
 
       - name: Build mod JAR
         working-directory: source/NightClient-Fabric-1.21.1
-        run: gradle --no-daemon build
+        run: gradle --no-daemon clean build
 
-      - name: Upload built JAR
+      - name: Upload installable mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: NightClient-Minecraft-1.21.1
-          path: source/NightClient-Fabric-1.21.1/build/libs/*.jar
+          path: source/NightClient-Fabric-1.21.1/build/libs/nightclient-1.1.0.jar
           if-no-files-found: error
           retention-days: 7
 
